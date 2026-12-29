@@ -61,6 +61,7 @@ jobs:
             stop "pull requests from forks need a team member's approval on the latest commit."
           fi
 
+          # nightly requires this status, so nothing can be merged before the checks above.
           gh api "repos/$GH_REPO/statuses/$head" -f state=success -f context=review -f description="Review checked" --silent
 
           files=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')
