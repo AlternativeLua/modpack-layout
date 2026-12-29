@@ -2,13 +2,13 @@
 
 [![Nightly](https://github.com/AlternativeLua/modpack-layout/actions/workflows/nightly.yml/badge.svg?branch=nightly)](https://github.com/AlternativeLua/modpack-layout/actions/workflows/nightly.yml)
 
-The repository layout for a Minecraft modpack that is still being built. It has the folders, licence, contributing guide and GitHub workflows. There are no mods or code in it yet.
+The repository layout for a Minecraft optimisation pack that is still being built. It has the folders, licence, contributing guide and GitHub workflows. There is no code in it yet.
 
 ## Where things go
 
 | Path | Contents |
 |---|---|
-| `pack/mods/` | One small file per mod saying which version to download |
+| `pack/mods/` | The mods the pack is built from, one small file each |
 | `pack/config/` | Mod settings |
 | `pack/resourcepacks/` | Resource packs we made |
 | `pack/shaderpacks/` | Shader settings |
@@ -26,7 +26,7 @@ Mod jars stay out of the repository, and CI rejects them.
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md). Team members work on a branch in this repository, and everyone else works from a fork.
+Find a labelled issue, fork the repository and open a pull request into `nightly`. [CONTRIBUTING.md](CONTRIBUTING.md) has the details.
 
 ## Licence
 

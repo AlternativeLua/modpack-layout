@@ -18,6 +18,21 @@ flowchart TD
     trials -- fail --> issue
 ```
 
+## Merge into nightly
+
+The team works on branches in this repository. Everyone else works from a fork, as described in [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+Someone with write access comments `/merge` on the pull request. The merge bot waits for CI and merges when:
+
+- the pull request targets `nightly` and isn't a draft
+- CI passed on its latest commit
+- nobody on the team is still asking for changes
+- a team member approved the latest commit, if it comes from a fork
+
+If someone pushes while the bot is waiting, it stops and needs a new `/merge`. It replies with the reason whenever it can't merge.
+
+The bot leaves changes to `.github/workflows/` alone. A maintainer reviews those and merges them by hand.
+
 ## From nightly to master
 
 Every merge into `nightly` starts the Nightly workflow. When its checks pass, it moves `master` forward to that commit. When they fail, `master` stays where it is. Fix `nightly` with a new pull request.

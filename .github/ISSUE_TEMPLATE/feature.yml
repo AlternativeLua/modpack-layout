@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest a mod, a setting or another change
+description: Suggest an optimisation or another change
 labels: [enhancement]
 body:
   - type: textarea
@@ -14,8 +14,3 @@ body:
       label: Why would it make the pack better?
     validations:
       required: true
-  - type: input
-    id: link
-    attributes:
-      label: Link
-      description: If it's a mod, link its page.
