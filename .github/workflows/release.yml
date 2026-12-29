@@ -1,0 +1,39 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      rc:
+        description: Release candidate that passed its trials, such as v1.0.0-rc.1
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RC: ${{ inputs.rc }}
+    steps:
+      - name: Publish the release
+        run: |
+          [[ "$RC" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]] || { echo "::error::Use a tag such as v1.0.0-rc.1"; exit 1; }
+
+          trial=$(gh issue list --label trial --state all --limit 1000 --json title,stateReason \
+            --jq "map(select(.title == \"Trial: $RC\"))[0].stateReason // \"\"")
+          [ "$trial" = COMPLETED ] || { echo "::error::The trial issue for $RC isn't closed as completed"; exit 1; }
+
+          tag="${RC%-rc.*}"
+          sha=$(gh api "repos/$GH_REPO/commits/$RC" --jq .sha)
+          previous=$(gh release list --exclude-pre-releases --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // ""')
+
+          gh release download "$RC" --pattern "pack-$RC.zip"
+          mv "pack-$RC.zip" "pack-$tag.zip"
+          gh release create "$tag" "pack-$tag.zip" --target "$sha" --title "$tag" --latest \
+            --generate-notes ${previous:+--notes-start-tag "$previous"}

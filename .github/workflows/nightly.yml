@@ -1,0 +1,32 @@
+name: Nightly
+on:
+  push:
+    branches: [nightly]
+  # The merge bot starts this itself: merges made with GITHUB_TOKEN don't trigger push workflows.
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nightly
+jobs:
+  # The ruleset on master requires the check "nightly-ci / layout".
+  nightly-ci:
+    if: github.ref == 'refs/heads/nightly'
+    uses: ./.github/workflows/checks.yml
+  promote:
+    needs: nightly-ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Move master to this commit
+        run: |
+          if git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
+            echo "master already has this commit"
+            exit 0
+          fi
+          git push origin "$GITHUB_SHA:refs/heads/master"

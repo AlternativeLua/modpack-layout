@@ -1,0 +1,9 @@
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# Built or downloaded files. Mods are listed in THIRD_PARTY_NOTICES.md, never committed.
+*.jar
+*.zip
+*.mrpack

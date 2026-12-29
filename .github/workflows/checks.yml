@@ -1,0 +1,29 @@
+name: Checks
+# Shared by CI (pull requests) and Nightly. Add the pack's build and tests here.
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Required files
+        run: |
+          for path in LICENSE LICENSES/GPL-3.0.txt CONTRIBUTING.md THIRD_PARTY_NOTICES.md pack/mods pack/config; do
+            [ -e "$path" ] || { echo "::error::$path is missing"; exit 1; }
+          done
+      - name: No jars or archives
+        run: |
+          found=$(git ls-files | grep -iE '\.(jar|zip|mrpack)$' || true)
+          if [ -n "$found" ]; then
+            echo "::error::Jars and archives don't belong in the repository:"
+            echo "$found"
+            exit 1
+          fi
+      - name: JSON is valid
+        run: git ls-files -z '*.json' | xargs -0 -r -n1 jq empty
