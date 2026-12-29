@@ -1,5 +1,7 @@
 # Modpack layout
 
+[![Nightly](https://github.com/AlternativeLua/modpack-layout/actions/workflows/nightly.yml/badge.svg?branch=nightly)](https://github.com/AlternativeLua/modpack-layout/actions/workflows/nightly.yml)
+
 The repository layout for a Minecraft modpack that is still being built. It has the folders, licence, contributing guide and GitHub workflows. There are no mods or code in it yet.
 
 ## Where things go
