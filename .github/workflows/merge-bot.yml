@@ -19,7 +19,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-      statuses: read
+      statuses: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -46,11 +46,6 @@ jobs:
           [ "$(jq -r .draft <<<"$pr")" = false ] || stop "this pull request is a draft."
           [ "$(jq -r .base.ref <<<"$pr")" = nightly ] || stop "pull requests go into \`nightly\`."
 
-          files=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')
-          if grep -q '^\.github/workflows/' <<<"$files"; then
-            stop "it changes \`.github/workflows/\`, so a maintainer has to merge it by hand."
-          fi
-
           # Each reviewer's latest decision, counting team members only.
           approved=false
           reviews=$(gh api --paginate --slurp "repos/$GH_REPO/pulls/$PR/reviews")
@@ -66,12 +61,19 @@ jobs:
             stop "pull requests from forks need a team member's approval on the latest commit."
           fi
 
+          gh api "repos/$GH_REPO/statuses/$head" -f state=success -f context=review -f description="Review checked" --silent
+
+          files=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')
+          if grep -q '^\.github/workflows/' <<<"$files"; then
+            stop "it changes \`.github/workflows/\`, so a maintainer has to merge it by hand."
+          fi
+
           timeout 30m gh pr checks "$PR" --required --watch --fail-fast ||
             stop "CI hasn't passed. Comment \`/merge\` again when it has."
 
           # The sha makes GitHub refuse the merge if someone pushed in the meantime.
           gh api -X PUT "repos/$GH_REPO/pulls/$PR/merge" -f sha="$head" -f merge_method=squash ||
-            stop "GitHub refused the merge. Check for conflicts or new commits."
+            stop "GitHub refused the merge. Check for conflicts, new commits or CI that hasn't started."
 
           gh workflow run nightly.yml --ref nightly
           if [ "$from" = "$GH_REPO" ]; then

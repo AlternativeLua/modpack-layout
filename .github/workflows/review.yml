@@ -1,0 +1,24 @@
+name: Review
+# Sets the "review" status that nightly requires. Pull requests from forks stay pending until the merge bot has
+# checked the approval. pull_request_target can write to the repository, so never check out pull request code here.
+on:
+  pull_request_target:
+    branches: [nightly]
+    types: [opened, reopened, synchronize, edited]
+permissions:
+  statuses: write
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Set the review status
+        if: github.event.action != 'edited' || github.event.changes.base
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
+        run: |
+          state=success text="Team branch"
+          if [ "$FORK" = true ]; then state=pending text="Needs a team member's approval, then /merge"; fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state="$state" -f context=review -f description="$text" --silent
