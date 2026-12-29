@@ -31,7 +31,9 @@ Someone with write access comments `/merge` on the pull request. The merge bot w
 
 If someone pushes while the bot is waiting, it stops and needs a new `/merge`. It replies with the reason whenever it can't merge.
 
-The bot leaves changes to `.github/workflows/` alone. A maintainer reviews those and merges them by hand.
+GitHub enforces the review too. `nightly` requires a `review` status, which stays pending on a pull request from a fork until the bot has checked the approval. The merge button can't skip it.
+
+The bot leaves changes to `.github/workflows/` alone. A maintainer reviews those and merges them by hand. If the pull request comes from a fork, approve it and comment `/merge` first, so that the bot sets the `review` status.
 
 ## From nightly to master
 

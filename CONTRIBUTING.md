@@ -8,7 +8,7 @@ This is a pure optimisation pack. We're looking for changes that make the game r
 2. Fork the repository and create a branch from `nightly`.
 3. Make your change and test it in the game.
 4. Push to your fork and open a pull request into `nightly`, not `master`. Put `Fixes #12` in the description, with your issue's number.
-5. We review it. If we ask for changes, push them to the same branch.
+5. Wait for a review. Every pull request from a fork needs a team member's approval before it can be merged. If we ask for changes, push them to the same branch. New commits need a new approval.
 
 Found a bug or have an idea that isn't listed? [Open an issue](https://github.com/AlternativeLua/modpack-layout/issues/new/choose) first.
 
