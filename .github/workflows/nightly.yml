@@ -29,4 +29,7 @@ jobs:
             echo "master already has this commit"
             exit 0
           fi
-          git push origin "$GITHUB_SHA:refs/heads/master"
+          git push origin "$GITHUB_SHA:refs/heads/master" || {
+            echo "::error::master didn't move. A maintainer can run: git fetch && git push origin $GITHUB_SHA:refs/heads/master"
+            exit 1
+          }
